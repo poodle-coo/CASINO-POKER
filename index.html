@@ -64,12 +64,50 @@
       position: relative;
       gap: 10px;
     }
+    .zone {
+      padding: 8px 6px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+    .zone.winner {
+      border-color: var(--gold);
+      background: rgba(229, 190, 107, 0.12);
+      box-shadow: 0 0 20px rgba(229, 190, 107, 0.35);
+    }
+    .zone.loser {
+      opacity: 0.55;
+    }
     .zone-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 0 6px;
+      padding: 0 4px;
       font-size: 0.82rem;
+    }
+    .owner-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+    }
+    .win-badge {
+      display: none;
+      background: linear-gradient(180deg, #ffe08a, #c9972c);
+      color: #1a1305;
+      font-weight: 900;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+    }
+    .win-badge.show {
+      display: inline-block;
+    }
+    .win-badge.draw {
+      background: #9eb0a8;
+      color: #111815;
     }
     .badge {
       background: rgba(0,0,0,0.45);
@@ -183,9 +221,12 @@
     </header>
 
     <main class="table">
-      <div>
+      <div class="zone" id="cpuZone">
         <div class="zone-head">
-          <span>CPU</span>
+          <div class="owner-wrap">
+            <span>CPU</span>
+            <span class="win-badge" id="cpuWinBadge">WIN</span>
+          </div>
           <span class="badge" id="cpuBadge">待機中</span>
         </div>
         <div class="hand" id="cpuHand"></div>
@@ -193,10 +234,13 @@
 
       <div class="pot-box">POT: <span id="pot">0</span></div>
 
-      <div>
+      <div class="zone" id="playerZone">
         <div class="hand player-hand" id="playerHand"></div>
         <div class="zone-head">
-          <span id="playerHandName">YOU</span>
+          <div class="owner-wrap">
+            <span id="playerHandName">YOU</span>
+            <span class="win-badge" id="playerWinBadge">WIN</span>
+          </div>
           <span class="badge" id="phaseBadge">READY</span>
         </div>
       </div>
@@ -237,7 +281,8 @@
       cpuBet: 0,
       cpuDrawCount: 0,
       phase: "idle", // bet1, draw, bet2, showdown
-      revealCpu: false
+      revealCpu: false,
+      winner: null // "player", "cpu", "draw", null
     };
 
     const $ = id => document.getElementById(id);
@@ -312,6 +357,35 @@
       return slot;
     }
 
+    function renderWinnerUI() {
+      const cpuZone = $("cpuZone");
+      const playerZone = $("playerZone");
+      const cpuBadge = $("cpuWinBadge");
+      const playerBadge = $("playerWinBadge");
+
+      cpuZone.classList.remove("winner", "loser");
+      playerZone.classList.remove("winner", "loser");
+      cpuBadge.classList.remove("show", "draw");
+      playerBadge.classList.remove("show", "draw");
+
+      if (state.winner === "player") {
+        playerZone.classList.add("winner");
+        cpuZone.classList.add("loser");
+        playerBadge.textContent = "WIN";
+        playerBadge.classList.add("show");
+      } else if (state.winner === "cpu") {
+        cpuZone.classList.add("winner");
+        playerZone.classList.add("loser");
+        cpuBadge.textContent = "WIN";
+        cpuBadge.classList.add("show");
+      } else if (state.winner === "draw") {
+        cpuBadge.textContent = "DRAW";
+        playerBadge.textContent = "DRAW";
+        cpuBadge.classList.add("show", "draw");
+        playerBadge.classList.add("show", "draw");
+      }
+    }
+
     function render() {
       $("chips").textContent = state.chips;
       const rate = state.games ? Math.round((state.wins / state.games) * 100) : 0;
@@ -332,6 +406,8 @@
       pEl.innerHTML = "";
       state.player.forEach((c, i) => pEl.appendChild(renderCard(c, false, state.selected.has(i), i)));
       $("playerHandName").textContent = state.player.length ? `YOU (${evalHand(state.player).name})` : "YOU";
+
+      renderWinnerUI();
 
       const toCall = Math.max(0, state.currentBet - state.playerBet);
       const isBetPhase = state.phase === "bet1" || state.phase === "bet2";
@@ -371,6 +447,7 @@
       state.cpuBet = 0;
       state.cpuDrawCount = 0;
       state.revealCpu = false;
+      state.winner = null;
       state.phase = "bet1";
       $("status").textContent = "第1ラウンド：CPUは伏せられています。Bet / Check を選んでください。";
       render();
@@ -381,13 +458,16 @@
       state.phase = "showdown";
       state.games += 1;
       if (tie) {
+        state.winner = "draw";
         state.chips += Math.floor(state.pot / 2);
         $("status").textContent = `引き分け（${reason}）！ポットを分け合いました。`;
       } else if (playerWon) {
+        state.winner = "player";
         state.wins += 1;
         state.chips += state.pot;
         $("status").textContent = `あなたの勝ち（${reason}）！ +${state.pot} チップ獲得`;
       } else {
+        state.winner = "cpu";
         $("status").textContent = `CPUの勝ち（${reason}）… 次のハンドへ進みましょう。`;
       }
       state.pot = 0;
