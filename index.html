@@ -102,13 +102,8 @@
       border-radius: 999px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.4);
     }
-    .win-badge.show {
-      display: inline-block;
-    }
-    .win-badge.draw {
-      background: #9eb0a8;
-      color: #111815;
-    }
+    .win-badge.show { display: inline-block; }
+    .win-badge.draw { background: #9eb0a8; color: #111815; }
     .badge {
       background: rgba(0,0,0,0.45);
       border: 1px solid rgba(229,190,107,0.35);
@@ -282,7 +277,8 @@
       cpuDrawCount: 0,
       phase: "idle", // bet1, draw, bet2, showdown
       revealCpu: false,
-      winner: null // "player", "cpu", "draw", null
+      winner: null, // "player", "cpu", "draw", null
+      raisesInRound: 0
     };
 
     const $ = id => document.getElementById(id);
@@ -420,14 +416,32 @@
 
       $("btnFold").disabled = !isBetPhase;
       $("btnCheckCall").disabled = !isBetPhase;
-      $("btnBetRaise").disabled = !isBetPhase || state.chips < BET_UNIT;
+      $("btnBetRaise").disabled = !isBetPhase || state.chips < toCall + BET_UNIT;
       $("btnCheckCall").textContent = toCall > 0 ? `Call ${toCall}` : "Check";
-      $("btnBetRaise").textContent = state.phase === "draw" ? `交換(${state.selected.size})` : (toCall > 0 ? `Raise +${BET_UNIT}` : `Bet ${BET_UNIT}`);
+      $("btnBetRaise").textContent = state.phase === "draw"
+        ? `交換(${state.selected.size})`
+        : (toCall > 0 ? `Raise +${BET_UNIT}` : `Bet ${BET_UNIT}`);
 
       if (state.phase === "draw") {
         $("btnBetRaise").disabled = false;
         $("btnCheckCall").disabled = true;
         $("btnFold").disabled = true;
+      }
+    }
+
+    function cpuOpeningAction(roundName) {
+      const score = evalHand(state.cpu).score;
+      const bluff = Math.random();
+      // ワンペア以上なら高確率、ハイカードでも時々ブラフで先にBetしてくる
+      const shouldBet = (score >= 2e6) || (score >= 1e6 && bluff < 0.65) || (bluff < 0.25);
+      if (shouldBet) {
+        state.cpuBet += BET_UNIT;
+        state.currentBet = state.cpuBet;
+        state.pot += BET_UNIT;
+        state.raisesInRound = 1;
+        $("status").textContent = `${roundName}：CPUが Bet ${BET_UNIT} してきました！Call / Raise / Fold を選んでください。`;
+      } else {
+        $("status").textContent = `${roundName}：CPUは様子見（Check）です。Bet / Check を選んでください。`;
       }
     }
 
@@ -446,10 +460,11 @@
       state.playerBet = 0;
       state.cpuBet = 0;
       state.cpuDrawCount = 0;
+      state.raisesInRound = 0;
       state.revealCpu = false;
       state.winner = null;
       state.phase = "bet1";
-      $("status").textContent = "第1ラウンド：CPUは伏せられています。Bet / Check を選んでください。";
+      cpuOpeningAction("第1ラウンド");
       render();
     }
 
@@ -507,6 +522,7 @@
         state.currentBet = 0;
         state.playerBet = 0;
         state.cpuBet = 0;
+        state.raisesInRound = 0;
         $("status").textContent = "交換するカードをタップで選び、右のボタンで交換してください。";
         render();
       } else if (state.phase === "bet2") {
@@ -535,21 +551,38 @@
         state.selected.clear();
         cpuDraw();
         state.phase = "bet2";
-        $("status").textContent = `CPUは ${state.cpuDrawCount} 枚交換しました（カードは非公開）。最終ベットです。`;
+        state.currentBet = 0;
+        state.playerBet = 0;
+        state.cpuBet = 0;
+        state.raisesInRound = 0;
+        cpuOpeningAction(`最終ラウンド（CPUは${state.cpuDrawCount}枚交換）`);
         render();
         return;
       }
+
       const toCall = Math.max(0, state.currentBet - state.playerBet);
       const pay = Math.min(state.chips, toCall + BET_UNIT);
       state.chips -= pay;
       state.pot += pay;
       state.playerBet += pay;
       state.currentBet = state.playerBet;
+      state.raisesInRound += 1;
 
-      // CPUの簡易応答（約65%でコール、それ以外はフォールド）
-      if (Math.random() < 0.65) {
-        state.pot += BET_UNIT;
-        $("status").textContent = `CPUが Call しました。`;
+      const cpuScore = evalHand(state.cpu).score;
+      const needForCpu = Math.max(0, state.currentBet - state.cpuBet);
+      const r = Math.random();
+
+      // 手が強い＆レイズ回数に余裕があればCPUがRaiseで返してくる（あなたがCallできる）
+      if (state.raisesInRound < 2 && ((cpuScore >= 2e6 && r < 0.55) || (cpuScore >= 1e6 && r < 0.25))) {
+        const cpuRaise = needForCpu + BET_UNIT;
+        state.cpuBet += cpuRaise;
+        state.currentBet = state.cpuBet;
+        state.pot += cpuRaise;
+        $("status").textContent = `CPUが Raise +${BET_UNIT} で返しました！Call / Raise / Fold を選んでください。`;
+        render();
+      } else if ((cpuScore >= 1e6 && r < 0.85) || r < 0.55) {
+        state.cpuBet += needForCpu;
+        state.pot += needForCpu;
         advanceAfterBet();
       } else {
         finishRound("CPUがフォールド", true, false, false);
