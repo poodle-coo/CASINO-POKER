@@ -84,12 +84,19 @@
       align-items: center;
       padding: 0 4px;
       font-size: 0.82rem;
+      gap: 6px;
     }
     .owner-wrap {
       display: flex;
       align-items: center;
       gap: 6px;
       font-weight: 700;
+      flex-wrap: wrap;
+    }
+    .chip-sub {
+      color: var(--muted);
+      font-size: 0.76rem;
+      font-weight: 600;
     }
     .win-badge {
       display: none;
@@ -111,6 +118,7 @@
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 0.74rem;
+      white-space: nowrap;
     }
     .pot-box {
       align-self: center;
@@ -220,6 +228,7 @@
         <div class="zone-head">
           <div class="owner-wrap">
             <span>CPU</span>
+            <span class="chip-sub">(<span id="cpuChips">1000</span>)</span>
             <span class="win-badge" id="cpuWinBadge">WIN</span>
           </div>
           <span class="badge" id="cpuBadge">待機中</span>
@@ -241,7 +250,7 @@
       </div>
     </main>
 
-    <div class="status" id="status">「New Hand」でゲームを開始します（CPUの手札は勝負まで非公開）</div>
+    <div class="status" id="status">「New Hand」で開始（双方1000チップのゼロサム管理）</div>
 
     <div class="controls">
       <button class="danger" id="btnFold" disabled>Fold</button>
@@ -264,6 +273,7 @@
 
     let state = {
       chips: Number(localStorage.getItem("poker5_chips") || 1000),
+      cpuChips: Number(localStorage.getItem("poker5_cpu_chips") || 1000),
       wins: Number(localStorage.getItem("poker5_wins") || 0),
       games: Number(localStorage.getItem("poker5_games") || 0),
       deck: [],
@@ -285,8 +295,26 @@
 
     function saveStats() {
       localStorage.setItem("poker5_chips", state.chips);
+      localStorage.setItem("poker5_cpu_chips", state.cpuChips);
       localStorage.setItem("poker5_wins", state.wins);
       localStorage.setItem("poker5_games", state.games);
+    }
+
+    function commitChips(who, amount) {
+      if (amount <= 0) return 0;
+      if (who === "player") {
+        const paid = Math.min(state.chips, amount);
+        state.chips -= paid;
+        state.pot += paid;
+        state.playerBet += paid;
+        return paid;
+      } else {
+        const paid = Math.min(state.cpuChips, amount);
+        state.cpuChips -= paid;
+        state.pot += paid;
+        state.cpuBet += paid;
+        return paid;
+      }
     }
 
     function createDeck() {
@@ -384,6 +412,7 @@
 
     function render() {
       $("chips").textContent = state.chips;
+      $("cpuChips").textContent = state.cpuChips;
       const rate = state.games ? Math.round((state.wins / state.games) * 100) : 0;
       $("winrate").textContent = `${rate}%`;
       $("pot").textContent = state.pot;
@@ -407,6 +436,7 @@
 
       const toCall = Math.max(0, state.currentBet - state.playerBet);
       const isBetPhase = state.phase === "bet1" || state.phase === "bet2";
+      const canRaise = state.chips > toCall && state.cpuChips > 0;
 
       $("phaseBadge").textContent =
         state.phase === "bet1" ? "BET 1" :
@@ -416,8 +446,8 @@
 
       $("btnFold").disabled = !isBetPhase;
       $("btnCheckCall").disabled = !isBetPhase;
-      $("btnBetRaise").disabled = !isBetPhase || state.chips < toCall + BET_UNIT;
-      $("btnCheckCall").textContent = toCall > 0 ? `Call ${toCall}` : "Check";
+      $("btnBetRaise").disabled = !isBetPhase || !canRaise;
+      $("btnCheckCall").textContent = toCall > 0 ? `Call ${Math.min(state.chips, toCall)}` : "Check";
       $("btnBetRaise").textContent = state.phase === "draw"
         ? `交換(${state.selected.size})`
         : (toCall > 0 ? `Raise +${BET_UNIT}` : `Bet ${BET_UNIT}`);
@@ -432,30 +462,29 @@
     function cpuOpeningAction(roundName) {
       const score = evalHand(state.cpu).score;
       const bluff = Math.random();
-      // ワンペア以上なら高確率、ハイカードでも時々ブラフで先にBetしてくる
-      const shouldBet = (score >= 2e6) || (score >= 1e6 && bluff < 0.65) || (bluff < 0.25);
+      const shouldBet = state.cpuChips > 0 && ((score >= 2e6) || (score >= 1e6 && bluff < 0.65) || (bluff < 0.25));
       if (shouldBet) {
-        state.cpuBet += BET_UNIT;
-        state.currentBet = state.cpuBet;
-        state.pot += BET_UNIT;
+        const paid = commitChips("cpu", BET_UNIT);
+        state.currentBet = Math.max(state.currentBet, state.cpuBet);
         state.raisesInRound = 1;
-        $("status").textContent = `${roundName}：CPUが Bet ${BET_UNIT} してきました！Call / Raise / Fold を選んでください。`;
+        $("status").textContent = `${roundName}：CPUが Bet ${paid} しました！Call / Raise / Fold を選んでください。`;
       } else {
-        $("status").textContent = `${roundName}：CPUは様子見（Check）です。Bet / Check を選んでください。`;
+        $("status").textContent = `${roundName}：CPUは Check です。Bet / Check を選んでください。`;
       }
     }
 
     function newHand() {
-      if (state.chips < ANTE) {
-        $("status").textContent = "チップ不足です。「チップ補充」を押してください。";
+      if (state.chips <= 0 || state.cpuChips <= 0) {
+        $("status").textContent = state.chips <= 0
+          ? "あなたのチップが0になりました。「チップ補充」で再戦できます。"
+          : "CPUが破産しました！あなたのマッチ勝利です。「チップ補充」で再戦できます。";
         return;
       }
       state.deck = createDeck();
       state.player = state.deck.splice(0, 5);
       state.cpu = state.deck.splice(0, 5);
       state.selected.clear();
-      state.chips -= ANTE;
-      state.pot = ANTE * 2;
+      state.pot = 0;
       state.currentBet = 0;
       state.playerBet = 0;
       state.cpuBet = 0;
@@ -464,7 +493,12 @@
       state.revealCpu = false;
       state.winner = null;
       state.phase = "bet1";
+
+      commitChips("player", ANTE);
+      commitChips("cpu", ANTE);
+
       cpuOpeningAction("第1ラウンド");
+      saveStats();
       render();
     }
 
@@ -474,7 +508,10 @@
       state.games += 1;
       if (tie) {
         state.winner = "draw";
-        state.chips += Math.floor(state.pot / 2);
+        const half = Math.floor(state.pot / 2);
+        const rem = state.pot - half * 2;
+        state.chips += half + rem;
+        state.cpuChips += half;
         $("status").textContent = `引き分け（${reason}）！ポットを分け合いました。`;
       } else if (playerWon) {
         state.winner = "player";
@@ -483,6 +520,7 @@
         $("status").textContent = `あなたの勝ち（${reason}）！ +${state.pot} チップ獲得`;
       } else {
         state.winner = "cpu";
+        state.cpuChips += state.pot;
         $("status").textContent = `CPUの勝ち（${reason}）… 次のハンドへ進みましょう。`;
       }
       state.pot = 0;
@@ -531,17 +569,26 @@
     }
 
     $("btnDeal").onclick = newHand;
-    $("btnResetChips").onclick = () => { state.chips = 1000; saveStats(); render(); };
+    $("btnResetChips").onclick = () => {
+      state.chips = 1000;
+      state.cpuChips = 1000;
+      state.pot = 0;
+      state.winner = null;
+      state.phase = "idle";
+      state.revealCpu = false;
+      state.player = [];
+      state.cpu = [];
+      $("status").textContent = "双方1000チップに補充しました。「New Hand」で開始します。";
+      saveStats();
+      render();
+    };
 
-    // 自分がFoldしたときはCPUの勝ち（相手の手札は伏せたまま）
     $("btnFold").onclick = () => finishRound("あなたがフォールド", false, false, false);
 
     $("btnCheckCall").onclick = () => {
       const toCall = Math.max(0, state.currentBet - state.playerBet);
-      const pay = Math.min(state.chips, toCall);
-      state.chips -= pay;
-      state.pot += pay;
-      state.playerBet += pay;
+      commitChips("player", toCall);
+      saveStats();
       advanceAfterBet();
     };
 
@@ -556,33 +603,29 @@
         state.cpuBet = 0;
         state.raisesInRound = 0;
         cpuOpeningAction(`最終ラウンド（CPUは${state.cpuDrawCount}枚交換）`);
+        saveStats();
         render();
         return;
       }
 
       const toCall = Math.max(0, state.currentBet - state.playerBet);
-      const pay = Math.min(state.chips, toCall + BET_UNIT);
-      state.chips -= pay;
-      state.pot += pay;
-      state.playerBet += pay;
-      state.currentBet = state.playerBet;
+      commitChips("player", toCall + BET_UNIT);
+      state.currentBet = Math.max(state.currentBet, state.playerBet);
       state.raisesInRound += 1;
 
       const cpuScore = evalHand(state.cpu).score;
       const needForCpu = Math.max(0, state.currentBet - state.cpuBet);
       const r = Math.random();
 
-      // 手が強い＆レイズ回数に余裕があればCPUがRaiseで返してくる（あなたがCallできる）
-      if (state.raisesInRound < 2 && ((cpuScore >= 2e6 && r < 0.55) || (cpuScore >= 1e6 && r < 0.25))) {
-        const cpuRaise = needForCpu + BET_UNIT;
-        state.cpuBet += cpuRaise;
-        state.currentBet = state.cpuBet;
-        state.pot += cpuRaise;
-        $("status").textContent = `CPUが Raise +${BET_UNIT} で返しました！Call / Raise / Fold を選んでください。`;
+      if (state.cpuChips > 0 && state.raisesInRound < 2 && ((cpuScore >= 2e6 && r < 0.55) || (cpuScore >= 1e6 && r < 0.25))) {
+        commitChips("cpu", needForCpu + BET_UNIT);
+        state.currentBet = Math.max(state.currentBet, state.cpuBet);
+        $("status").textContent = `CPUが Raise で返しました！Call / Raise / Fold を選んでください。`;
+        saveStats();
         render();
-      } else if ((cpuScore >= 1e6 && r < 0.85) || r < 0.55) {
-        state.cpuBet += needForCpu;
-        state.pot += needForCpu;
+      } else if ((cpuScore >= 1e6 && r < 0.85) || r < 0.55 || state.cpuChips <= needForCpu) {
+        commitChips("cpu", needForCpu);
+        saveStats();
         advanceAfterBet();
       } else {
         finishRound("CPUがフォールド", true, false, false);
