@@ -168,7 +168,8 @@
     button.primary { background: linear-gradient(180deg, #f0cf85, #b98c32); color: #171207; border: none; }
     button.danger { background: #6b2323; }
     .sub-row { display: flex; justify-content: space-between; gap: 8px; }
-    .sub-row button { flex: 1; padding: 8px; font-size: 0.78rem; background: rgba(255,255,255,0.06); }
+    .sub-row button:not(.primary) { flex: 1; padding: 10px 8px; font-size: 0.82rem; background: rgba(255,255,255,0.06); }
+    .sub-row button.primary { flex: 1; padding: 10px 8px; font-size: 0.86rem; }
   </style>
 </head>
 <body>
@@ -339,7 +340,7 @@
         state.phase === "bet1" ? "BET 1" :
         state.phase === "draw" ? "DRAW（交換選択）" :
         state.phase === "bet2" ? "BET 2" :
-        state.phase === "showdown" ? "SHOWDOWN" : "READY";
+        state.phase === "showdown" ? "RESULT" : "READY";
 
       $("btnFold").disabled = !isBetPhase;
       $("btnCheckCall").disabled = !isBetPhase;
@@ -375,8 +376,8 @@
       render();
     }
 
-    function finishRound(reason, playerWon, tie = false) {
-      state.revealCpu = true;
+    function finishRound(reason, playerWon, tie = false, reveal = true) {
+      state.revealCpu = reveal;
       state.phase = "showdown";
       state.games += 1;
       if (tie) {
@@ -415,9 +416,9 @@
     function resolveShowdown() {
       const p = evalHand(state.player);
       const c = evalHand(state.cpu);
-      if (p.score > c.score) finishRound(`${p.name} vs ${c.name}`, true);
-      else if (p.score < c.score) finishRound(`${p.name} vs ${c.name}`, false);
-      else finishRound(`${p.name} 同点`, false, true);
+      if (p.score > c.score) finishRound(`${p.name} vs ${c.name}`, true, false, true);
+      else if (p.score < c.score) finishRound(`${p.name} vs ${c.name}`, false, false, true);
+      else finishRound(`${p.name} 同点`, false, true, true);
     }
 
     function advanceAfterBet() {
@@ -436,7 +437,8 @@
     $("btnDeal").onclick = newHand;
     $("btnResetChips").onclick = () => { state.chips = 1000; saveStats(); render(); };
 
-    $("btnFold").onclick = () => finishRound("CPUフォールド勝ち", true);
+    // 自分がFoldしたときはCPUの勝ち（相手の手札は伏せたまま）
+    $("btnFold").onclick = () => finishRound("あなたがフォールド", false, false, false);
 
     $("btnCheckCall").onclick = () => {
       const toCall = Math.max(0, state.currentBet - state.playerBet);
@@ -470,7 +472,7 @@
         $("status").textContent = `CPUが Call しました。`;
         advanceAfterBet();
       } else {
-        finishRound("CPUがフォールド", true);
+        finishRound("CPUがフォールド", true, false, false);
       }
     };
 
