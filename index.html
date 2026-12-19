@@ -3,15 +3,15 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <meta name="theme-color" content="#072b1c">
+  <meta name="theme-color" content="#06281a">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>CASINO HOLD'EM</title>
+  <title>カジノ 5カード・ドロー・ポーカー</title>
   <style>
     :root {
       --bg-outer: #03150e;
       --felt-light: #0f5c3a;
-      --felt-dark: #072b1c;
+      --felt-dark: #06281a;
       --gold: #d4af37;
       --gold-light: #f3d778;
       --gold-dark: #9a7b1c;
@@ -42,7 +42,7 @@
       color: var(--text-main);
     }
 
-    /* 背景のカジノテーブル質感 */
+    /* テーブル背景 */
     .table-container {
       position: relative;
       width: 100%;
@@ -52,21 +52,21 @@
       background:
         radial-gradient(circle at 50% 45%, rgba(255,255,255,0.03) 0%, transparent 60%),
         repeating-radial-gradient(circle at 50% 50%, rgba(0,0,0,0.08) 0, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 3px),
-        radial-gradient(ellipse at 50% 42%, var(--felt-light) 0%, var(--felt-dark) 72%, #041a11 100%);
+        radial-gradient(ellipse at 50% 44%, var(--felt-light) 0%, var(--felt-dark) 72%, #041a11 100%);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: env(safe-area-inset-top, 10px) 12px env(safe-area-inset-bottom, 12px);
+      padding: env(safe-area-inset-top, 10px) 10px env(safe-area-inset-bottom, 12px);
       box-shadow: 0 0 40px rgba(0,0,0,0.9);
       overflow: hidden;
     }
 
-    /* テーブル内のゴールドの枠線装飾 */
+    /* ゴールドの枠線 */
     .table-border {
       position: absolute;
-      inset: 10px;
-      border: 2px solid rgba(212, 175, 55, 0.35);
-      border-radius: 32px;
+      inset: 8px;
+      border: 2px solid rgba(212, 175, 55, 0.32);
+      border-radius: 28px;
       pointer-events: none;
       box-shadow: inset 0 0 24px rgba(0,0,0,0.5);
     }
@@ -74,8 +74,8 @@
       content: "";
       position: absolute;
       inset: 4px;
-      border: 1px solid rgba(212, 175, 55, 0.15);
-      border-radius: 28px;
+      border: 1px solid rgba(212, 175, 55, 0.14);
+      border-radius: 24px;
     }
 
     /* ヘッダー */
@@ -85,21 +85,31 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 6px 4px;
+      padding: 6px 4px 2px;
+    }
+    .logo-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
     }
     .logo {
       font-size: 13px;
       font-weight: 800;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.08em;
       color: var(--gold-light);
       text-shadow: 0 1px 4px rgba(0,0,0,0.8);
     }
+    .record-text {
+      font-size: 10px;
+      color: #cbd5e1;
+      opacity: 0.9;
+    }
     .header-actions {
       display: flex;
-      gap: 8px;
+      gap: 6px;
     }
     .icon-btn {
-      background: rgba(0, 0, 0, 0.45);
+      background: rgba(0, 0, 0, 0.48);
       border: 1px solid rgba(212, 175, 55, 0.5);
       color: var(--gold-light);
       border-radius: 999px;
@@ -117,29 +127,29 @@
       background: rgba(212, 175, 55, 0.2);
     }
 
-    /* CPU エリア */
-    .cpu-zone {
+    /* プレイヤー / CPU エリア */
+    .zone {
       position: relative;
       z-index: 5;
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
-      margin-top: 2px;
     }
     .player-badge {
       display: flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(0, 0, 0, 0.55);
+      gap: 7px;
+      background: rgba(0, 0, 0, 0.58);
       border: 1px solid rgba(212, 175, 55, 0.45);
       border-radius: 999px;
       padding: 4px 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.45);
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
     .player-badge.active-turn {
       border-color: var(--gold-light);
-      box-shadow: 0 0 14px rgba(243, 215, 120, 0.5);
+      box-shadow: 0 0 14px rgba(243, 215, 120, 0.55);
     }
     .avatar {
       width: 22px;
@@ -171,54 +181,14 @@
       display: inline-block;
       box-shadow: 0 1px 2px rgba(0,0,0,0.6);
     }
-    .dealer-btn {
-      background: #fff;
-      color: #111;
-      font-size: 9px;
-      font-weight: 900;
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border: 1px solid var(--gold);
-      box-shadow: 0 1px 3px rgba(0,0,0,0.6);
-    }
-
-    /* 吹き出し（CPUアクション） */
-    .speech-bubble {
-      position: absolute;
-      top: 32px;
-      right: 14px;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid var(--gold);
-      color: var(--gold-light);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 12px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.6);
-      opacity: 0;
-      transform: translateY(-4px) scale(0.95);
-      transition: opacity 0.2s, transform 0.2s;
-      pointer-events: none;
-      z-index: 20;
-    }
-    .speech-bubble.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    /* ベット額バッジ */
     .bet-pill {
       font-size: 11px;
       font-weight: 700;
       color: #fef08a;
-      background: rgba(0,0,0,0.45);
-      padding: 2px 8px;
+      background: rgba(0,0,0,0.48);
+      padding: 2px 9px;
       border-radius: 999px;
-      border: 1px solid rgba(254, 240, 138, 0.3);
+      border: 1px solid rgba(254, 240, 138, 0.35);
       min-height: 20px;
       display: flex;
       align-items: center;
@@ -226,11 +196,35 @@
       opacity: 0;
       transition: opacity 0.2s;
     }
-    .bet-pill.visible {
+    .bet-pill.visible { opacity: 1; }
+
+    /* CPU吹き出し */
+    .speech-bubble {
+      position: absolute;
+      top: 30px;
+      right: 12px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.65);
+      opacity: 0;
+      transform: translateY(-4px) scale(0.95);
+      transition: opacity 0.2s, transform 0.2s;
+      pointer-events: none;
+      z-index: 25;
+      max-width: 190px;
+      text-align: center;
+    }
+    .speech-bubble.show {
       opacity: 1;
+      transform: translateY(0) scale(1);
     }
 
-    /* 中央テーブル（コミュニティカード & ポット） */
+    /* 中央ゾーン（ポット・フェーズ・結果バナー） */
     .center-zone {
       position: relative;
       z-index: 5;
@@ -238,24 +232,19 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 8px;
       flex: 1;
-    }
-    .pot-container {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
+      padding: 4px 0;
     }
     .pot-badge {
-      background: linear-gradient(180deg, rgba(0,0,0,0.7), rgba(0,0,0,0.85));
+      background: linear-gradient(180deg, rgba(0,0,0,0.72), rgba(0,0,0,0.88));
       border: 1.5px solid var(--gold);
       border-radius: 999px;
-      padding: 4px 16px;
+      padding: 5px 18px;
       display: flex;
       align-items: center;
-      gap: 6px;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.6), inset 0 0 8px rgba(212,175,55,0.2);
+      gap: 8px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.6), inset 0 0 8px rgba(212,175,55,0.22);
     }
     .pot-label {
       font-size: 10px;
@@ -264,49 +253,96 @@
       color: var(--gold);
     }
     .pot-value {
-      font-size: 16px;
+      font-size: 18px;
       font-weight: 900;
       color: #fff;
       font-variant-numeric: tabular-nums;
     }
     .phase-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      color: rgba(243, 215, 120, 0.85);
-      text-transform: uppercase;
-      min-height: 14px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+      background: rgba(0,0,0,0.35);
+      border: 1px solid rgba(212,175,55,0.28);
+      padding: 3px 12px;
+      border-radius: 999px;
     }
-
-    .board-cards {
+    .guide-text {
+      font-size: 11px;
+      color: #e2e8f0;
+      text-align: center;
+      min-height: 16px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    }
+    .result-banner {
+      min-height: 30px;
       display: flex;
+      align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-height: 82px;
-      padding: 6px;
-      border-radius: 14px;
-      background: rgba(0, 0, 0, 0.18);
-      border: 1px solid rgba(212, 175, 55, 0.2);
-      width: 100%;
-      max-width: 340px;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: rgba(0,0,0,0.75);
+      border: 1.5px solid var(--gold);
+      color: var(--gold-light);
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.25s, transform 0.25s;
+      text-align: center;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.6);
+    }
+    .result-banner.show {
+      opacity: 1;
+      transform: scale(1);
     }
 
+    /* 5枚のカード行（スマホ横幅にフィット） */
     .cards-row {
       display: flex;
       justify-content: center;
-      gap: 8px;
+      align-items: center;
+      gap: 6px;
+      width: 100%;
+      padding: 4px 2px;
+    }
+    .card-slot {
+      flex: 1;
+      max-width: 68px;
+      aspect-ratio: 5 / 7;
+      perspective: 600px;
+      position: relative;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card-slot.selectable {
+      cursor: pointer;
+    }
+    .card-slot.selected {
+      transform: translateY(-12px);
+    }
+    .card-slot.selected .card-face.card-front {
+      border: 2px solid var(--gold-light);
+      box-shadow: 0 0 14px rgba(243, 215, 120, 0.85), 0 8px 16px rgba(0,0,0,0.5);
+    }
+    .exchange-tag {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #ef4444, #991b1b);
+      color: #fff;
+      font-size: 9px;
+      font-weight: 900;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid #fca5a5;
+      white-space: nowrap;
+      z-index: 10;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+      pointer-events: none;
     }
 
-    /* トランプカード（3Dフリップ対応） */
-    .card-slot {
-      width: 54px;
-      height: 76px;
-      perspective: 600px;
-    }
-    .card-slot.large {
-      width: 64px;
-      height: 90px;
-    }
     .card {
       width: 100%;
       height: 100%;
@@ -318,9 +354,9 @@
     .card.flipped {
       transform: rotateY(180deg);
     }
-    .card.highlight {
-      box-shadow: 0 0 12px 3px rgba(243, 215, 120, 0.9);
-      border-radius: 7px;
+    .card.win-glow .card-face.card-front {
+      box-shadow: 0 0 14px 2px rgba(243, 215, 120, 0.95);
+      border-color: var(--gold-light);
     }
     .card-face {
       position: absolute;
@@ -328,10 +364,9 @@
       border-radius: 7px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.45);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.48);
       overflow: hidden;
     }
-    /* カード表面 */
     .card-front {
       background: var(--card-bg);
       border: 1px solid #cbd5e1;
@@ -354,22 +389,19 @@
       align-self: flex-end;
       transform: rotate(180deg);
     }
-    .card-rank { font-size: 14px; }
-    .card-slot.large .card-rank { font-size: 16px; }
-    .card-suit-small { font-size: 11px; }
+    .card-rank { font-size: clamp(12px, 3.8vw, 16px); }
+    .card-suit-small { font-size: clamp(10px, 2.8vw, 12px); }
     .card-center {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 26px;
+      font-size: clamp(22px, 6.5vw, 30px);
       opacity: 0.92;
       pointer-events: none;
     }
-    .card-slot.large .card-center { font-size: 30px; }
 
-    /* カード裏面（ゴールド×深紅の幾何学模様） */
     .card-back {
       transform: rotateY(180deg);
       background-color: var(--crimson-dark);
@@ -396,66 +428,29 @@
     }
 
     @keyframes dealIn {
-      from {
-        opacity: 0;
-        transform: translateY(-28px) scale(0.82);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+      from { opacity: 0; transform: translateY(-24px) scale(0.84); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
     }
 
-    /* 勝敗メッセージバナー */
-    .result-banner {
-      min-height: 28px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 4px 14px;
-      border-radius: 999px;
-      background: rgba(0,0,0,0.65);
-      border: 1px solid rgba(212,175,55,0.5);
-      color: var(--gold-light);
-      opacity: 0;
-      transform: scale(0.95);
-      transition: opacity 0.25s, transform 0.25s;
-      text-align: center;
-    }
-    .result-banner.show {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    /* プレイヤーエリア */
-    .player-zone {
-      position: relative;
-      z-index: 5;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
+    /* 自分の現在の役バッジ */
     .hand-status {
       font-size: 11px;
-      font-weight: 700;
-      color: #e2e8f0;
-      background: rgba(0,0,0,0.45);
-      padding: 2px 10px;
+      font-weight: 800;
+      color: var(--gold-light);
+      background: rgba(0,0,0,0.52);
+      padding: 3px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(255,255,255,0.15);
+      border: 1px solid rgba(212,175,55,0.4);
     }
 
-    /* アクションパネル */
+    /* 操作パネル */
     .controls {
       position: relative;
       z-index: 10;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      background: rgba(0, 0, 0, 0.52);
+      background: rgba(0, 0, 0, 0.56);
       border: 1px solid rgba(212, 175, 55, 0.35);
       border-radius: 18px;
       padding: 10px;
@@ -473,7 +468,7 @@
     }
     .preset-btn {
       background: rgba(255,255,255,0.08);
-      border: 1px solid rgba(212, 175, 55, 0.4);
+      border: 1px solid rgba(212, 175, 55, 0.42);
       color: var(--gold-light);
       font-size: 11px;
       font-weight: 700;
@@ -481,9 +476,7 @@
       border-radius: 8px;
       cursor: pointer;
     }
-    .preset-btn:active {
-      background: rgba(212, 175, 55, 0.25);
-    }
+    .preset-btn:active { background: rgba(212, 175, 55, 0.25); }
     .slider-row {
       display: flex;
       align-items: center;
@@ -509,13 +502,17 @@
       grid-template-columns: 1fr 1.2fr 1.2fr;
       gap: 8px;
     }
+    .draw-buttons {
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 8px;
+    }
     .act-btn {
       border: none;
       border-radius: 12px;
-      padding: 13px 6px;
+      padding: 12px 6px;
       font-size: 13px;
       font-weight: 900;
-      letter-spacing: 0.04em;
       color: #fff;
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.25);
@@ -529,16 +526,12 @@
     .act-btn small {
       font-size: 10px;
       font-weight: 700;
-      opacity: 0.9;
+      opacity: 0.92;
       margin-top: 2px;
     }
-    .act-btn:active:not(:disabled) {
-      transform: scale(0.95);
-    }
-    .act-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
+    .act-btn:active:not(:disabled) { transform: scale(0.95); }
+    .act-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
     .btn-fold {
       background: linear-gradient(180deg, #dc2626, #991b1b);
       border: 1px solid #f87171;
@@ -551,6 +544,10 @@
       background: linear-gradient(180deg, #eab308, #a16207);
       border: 1px solid #fde047;
       color: #111;
+    }
+    .btn-stand {
+      background: linear-gradient(180deg, #334155, #1e293b);
+      border: 1px solid #94a3b8;
     }
     .btn-next {
       width: 100%;
@@ -597,7 +594,7 @@
       font-weight: 900;
       color: var(--gold-light);
       text-align: center;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
     }
     .rank-list {
       display: flex;
@@ -624,64 +621,63 @@
 
     <!-- ヘッダー -->
     <div class="header">
-      <div class="logo">♠ CASINO HOLD'EM</div>
+      <div class="logo-group">
+        <div class="logo">♠ 5カード・ドロー</div>
+        <div id="recordText" class="record-text">戦績：0勝 0敗 0分</div>
+      </div>
       <div class="header-actions">
-        <button id="soundToggleBtn" class="icon-btn" type="button">🔊 ON</button>
+        <button id="soundToggleBtn" class="icon-btn" type="button">🔊 音ON</button>
         <button id="rankBtn" class="icon-btn" type="button">役一覧</button>
       </div>
     </div>
 
     <!-- CPU エリア -->
-    <div class="cpu-zone">
+    <div class="zone">
       <div id="cpuBadge" class="player-badge">
         <div class="avatar">C</div>
         <div style="font-size:12px;font-weight:700;">CPU</div>
-        <div id="cpuDealer" class="dealer-btn hidden">D</div>
         <div class="chip-display"><span class="chip-icon"></span><span id="cpuChips">1000</span></div>
       </div>
-      <div id="cpuBubble" class="speech-bubble">考え中...</div>
-      <div class="cards-row" id="cpuCards"></div>
+      <div id="cpuBubble" class="speech-bubble"></div>
+      <div id="cpuCards" class="cards-row"></div>
       <div id="cpuBetPill" class="bet-pill"><span class="chip-icon" style="width:10px;height:10px;"></span><span id="cpuBet">0</span></div>
     </div>
 
-    <!-- 中央テーブル -->
+    <!-- 中央ゾーン -->
     <div class="center-zone">
-      <div class="pot-container">
-        <div class="pot-badge">
-          <span class="pot-label">POT</span>
-          <span id="potValue" class="pot-value">0</span>
-        </div>
-        <div id="phaseLabel" class="phase-label">PRE-FLOP</div>
+      <div id="phaseLabel" class="phase-label">第1ベッティング</div>
+      <div class="pot-badge">
+        <span class="pot-label">ポット</span>
+        <span id="potValue" class="pot-value">0</span>
       </div>
-
-      <div id="boardCards" class="board-cards"></div>
+      <div id="guideText" class="guide-text">アクションを選んでください</div>
       <div id="resultBanner" class="result-banner"></div>
     </div>
 
     <!-- プレイヤー エリア -->
-    <div class="player-zone">
+    <div class="zone">
       <div id="playerBetPill" class="bet-pill"><span class="chip-icon" style="width:10px;height:10px;"></span><span id="playerBet">0</span></div>
-      <div class="cards-row" id="playerCards"></div>
-      <div style="display:flex;align-items:center;gap:8px;">
+      <div id="playerCards" class="cards-row"></div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px;">
         <div id="playerBadge" class="player-badge">
           <div class="avatar">P</div>
-          <div style="font-size:12px;font-weight:700;">YOU</div>
-          <div id="playerDealer" class="dealer-btn hidden">D</div>
+          <div style="font-size:12px;font-weight:700;">あなた</div>
           <div class="chip-display"><span class="chip-icon"></span><span id="playerChips">1000</span></div>
         </div>
-        <div id="handStatus" class="hand-status">現在：-</div>
+        <div id="handStatus" class="hand-status">役：-</div>
       </div>
     </div>
 
-    <!-- コントロール -->
+    <!-- コントロールパネル -->
     <div class="controls">
-      <div id="actionPanel">
+      <!-- ベッティング操作 -->
+      <div id="betPanel">
         <div class="raise-bar">
           <div class="raise-presets">
-            <button type="button" class="preset-btn" data-preset="min">MIN</button>
-            <button type="button" class="preset-btn" data-preset="2x">2x</button>
-            <button type="button" class="preset-btn" data-preset="pot">POT</button>
-            <button type="button" class="preset-btn" data-preset="all">ALL IN</button>
+            <button type="button" class="preset-btn" data-preset="min">最小</button>
+            <button type="button" class="preset-btn" data-preset="2x">2倍</button>
+            <button type="button" class="preset-btn" data-preset="pot">ポット</button>
+            <button type="button" class="preset-btn" data-preset="all">全額</button>
           </div>
           <div class="slider-row">
             <input id="raiseSlider" class="raise-slider" type="range" min="20" max="1000" step="10" value="40">
@@ -689,12 +685,21 @@
           </div>
         </div>
         <div class="action-buttons" style="margin-top:8px;">
-          <button id="foldBtn" class="act-btn btn-fold" type="button">FOLD<small>降りる</small></button>
-          <button id="callBtn" class="act-btn btn-call" type="button">CHECK<small>0</small></button>
-          <button id="raiseBtn" class="act-btn btn-raise" type="button">RAISE<small>40</small></button>
+          <button id="foldBtn" class="act-btn btn-fold" type="button">フォールド<small>降りる</small></button>
+          <button id="callBtn" class="act-btn btn-call" type="button">チェック<small>0</small></button>
+          <button id="raiseBtn" class="act-btn btn-raise" type="button">ベット<small>40</small></button>
         </div>
       </div>
 
+      <!-- ドロー（カード交換）操作 -->
+      <div id="drawPanel" class="hidden">
+        <div class="draw-buttons">
+          <button id="standBtn" class="act-btn btn-stand" type="button">スタンド<small>交換しない</small></button>
+          <button id="drawConfirmBtn" class="act-btn btn-raise" type="button">カードを交換する<small id="drawCountLabel">0枚選択中</small></button>
+        </div>
+      </div>
+
+      <!-- 次のゲーム -->
       <button id="nextHandBtn" class="btn-next hidden" type="button">次のゲームへ</button>
     </div>
   </div>
@@ -702,9 +707,9 @@
   <!-- 役一覧モーダル -->
   <div id="rankModal" class="modal-overlay hidden">
     <div class="modal-card">
-      <div class="modal-title">ハンドランキング（強い順）</div>
+      <div class="modal-title">ポーカーの役一覧（強い順）</div>
       <div class="rank-list">
-        <div class="rank-item"><strong>1. ロイヤルフラッシュ</strong><span>A K Q J 10 同マーク</span></div>
+        <div class="rank-item"><strong>1. ロイヤルストレートフラッシュ</strong><span>同マーク A K Q J 10</span></div>
         <div class="rank-item"><strong>2. ストレートフラッシュ</strong><span>同マークで5枚連続</span></div>
         <div class="rank-item"><strong>3. フォーカード</strong><span>同じ数字が4枚</span></div>
         <div class="rank-item"><strong>4. フルハウス</strong><span>3枚組 + ペア</span></div>
@@ -713,18 +718,18 @@
         <div class="rank-item"><strong>7. スリーカード</strong><span>同じ数字が3枚</span></div>
         <div class="rank-item"><strong>8. ツーペア</strong><span>ペアが2組</span></div>
         <div class="rank-item"><strong>9. ワンペア</strong><span>同じ数字が2枚</span></div>
-        <div class="rank-item"><strong>10. ハイカード</strong><span>役なし（一番強い数字）</span></div>
+        <div class="rank-item"><strong>10. ハイカード</strong><span>役なし（強い数字で勝負）</span></div>
       </div>
       <button id="closeRankBtn" class="btn-next" type="button" style="padding:10px;">閉じる</button>
     </div>
   </div>
 
-  <!-- ゲームオーバーモーダル -->
+  <!-- リバイ / ゲームオーバーモーダル -->
   <div id="gameOverModal" class="modal-overlay hidden">
     <div class="modal-card" style="text-align:center;">
-      <div id="gameOverTitle" class="modal-title" style="font-size:22px;">YOU WIN!</div>
+      <div id="gameOverTitle" class="modal-title" style="font-size:20px;">ゲーム終了</div>
       <div id="gameOverDesc" style="font-size:13px;color:#e2e8f0;line-height:1.6;"></div>
-      <button id="restartBtn" class="btn-next" type="button">もう一度遊ぶ（1,000点）</button>
+      <button id="rebuyBtn" class="btn-next" type="button">チップを補充して続ける（1,000点）</button>
     </div>
   </div>
 
@@ -741,9 +746,7 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           if (AC) audioCtx = new AC();
         }
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume();
-        }
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
       }
 
       function playTone(freq, duration, type = "sine", vol = 0.08, delay = 0) {
@@ -764,23 +767,19 @@
         osc.stop(t + duration + 0.02);
       }
 
-      function sfxDeal() { playTone(320, 0.06, "triangle", 0.06); playTone(480, 0.05, "sine", 0.04, 0.02); }
-      function sfxChip() { playTone(980, 0.05, "sine", 0.07); playTone(1450, 0.06, "triangle", 0.05, 0.03); }
-      function sfxClick() { playTone(520, 0.04, "sine", 0.05); }
-      function sfxWin() {
-        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, "triangle", 0.08, i * 0.09));
-      }
-      function sfxLose() {
-        [330, 294, 247].forEach((f, i) => playTone(f, 0.22, "sawtooth", 0.04, i * 0.12));
-      }
+      function sfxDeal() { playTone(310, 0.06, "triangle", 0.06); playTone(460, 0.05, "sine", 0.04, 0.02); }
+      function sfxTap() { playTone(640, 0.04, "sine", 0.05); }
+      function sfxChip() { playTone(980, 0.05, "sine", 0.07); playTone(1460, 0.06, "triangle", 0.05, 0.03); }
+      function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.2, "triangle", 0.08, i * 0.09)); }
+      function sfxLose() { [330, 294, 247].forEach((f, i) => playTone(f, 0.2, "sawtooth", 0.04, i * 0.11)); }
 
       // ==========================================
       // 2. 定数・状態管理
       // ==========================================
-      const STORAGE_KEY = "casino_holdem_save_v1";
+      const STORAGE_KEY = "casino_5card_draw_save_v1";
       const INITIAL_CHIPS = 1000;
-      const SB = 10;
-      const BB = 20;
+      const ANTE = 20;
+      const MIN_BET = 20;
       const SUITS = [
         { s: "♠", color: "black" },
         { s: "♣", color: "black" },
@@ -792,53 +791,56 @@
       };
       const HAND_NAMES = [
         "ハイカード", "ワンペア", "ツーペア", "スリーカード", "ストレート",
-        "フラッシュ", "フルハウス", "フォーカード", "ストレートフラッシュ", "ロイヤルフラッシュ"
+        "フラッシュ", "フルハウス", "フォーカード", "ストレートフラッシュ", "ロイヤルストレートフラッシュ"
       ];
 
       const state = {
         playerChips: INITIAL_CHIPS,
         cpuChips: INITIAL_CHIPS,
+        stats: { win: 0, lose: 0, draw: 0 },
         pot: 0,
         playerBet: 0,
         cpuBet: 0,
         deck: [],
         playerHand: [],
         cpuHand: [],
-        board: [],
-        phase: "PRE-FLOP", // PRE-FLOP, FLOP, TURN, RIVER, SHOWDOWN
-        dealer: "player", // "player" or "cpu"
+        selectedIndices: new Set(),
+        phase: "BET1", // BET1, DRAW, BET2, SHOWDOWN
+        firstActor: "player",
         turn: "player",
         acted: { player: false, cpu: false },
         isBusy: false,
         showCpuCards: false,
-        winningCards: []
+        winner: null
       };
 
-      // DOM
       const el = {
+        recordText: document.getElementById("recordText"),
         cpuChips: document.getElementById("cpuChips"),
         playerChips: document.getElementById("playerChips"),
         cpuBadge: document.getElementById("cpuBadge"),
         playerBadge: document.getElementById("playerBadge"),
-        cpuDealer: document.getElementById("cpuDealer"),
-        playerDealer: document.getElementById("playerDealer"),
         cpuBubble: document.getElementById("cpuBubble"),
         cpuCards: document.getElementById("cpuCards"),
         playerCards: document.getElementById("playerCards"),
-        boardCards: document.getElementById("boardCards"),
         cpuBetPill: document.getElementById("cpuBetPill"),
         cpuBet: document.getElementById("cpuBet"),
         playerBetPill: document.getElementById("playerBetPill"),
         playerBet: document.getElementById("playerBet"),
         potValue: document.getElementById("potValue"),
         phaseLabel: document.getElementById("phaseLabel"),
+        guideText: document.getElementById("guideText"),
         resultBanner: document.getElementById("resultBanner"),
         handStatus: document.getElementById("handStatus"),
-        actionPanel: document.getElementById("actionPanel"),
+        betPanel: document.getElementById("betPanel"),
+        drawPanel: document.getElementById("drawPanel"),
         nextHandBtn: document.getElementById("nextHandBtn"),
         foldBtn: document.getElementById("foldBtn"),
         callBtn: document.getElementById("callBtn"),
         raiseBtn: document.getElementById("raiseBtn"),
+        standBtn: document.getElementById("standBtn"),
+        drawConfirmBtn: document.getElementById("drawConfirmBtn"),
+        drawCountLabel: document.getElementById("drawCountLabel"),
         raiseSlider: document.getElementById("raiseSlider"),
         raiseAmountLabel: document.getElementById("raiseAmountLabel"),
         soundToggleBtn: document.getElementById("soundToggleBtn"),
@@ -848,34 +850,38 @@
         gameOverModal: document.getElementById("gameOverModal"),
         gameOverTitle: document.getElementById("gameOverTitle"),
         gameOverDesc: document.getElementById("gameOverDesc"),
-        restartBtn: document.getElementById("restartBtn")
+        rebuyBtn: document.getElementById("rebuyBtn")
       };
 
-      function loadChips() {
+      function loadSave() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
           if (!raw) return;
           const data = JSON.parse(raw);
-          if (typeof data.playerChips === "number" && typeof data.cpuChips === "number") {
-            if (data.playerChips > 0 && data.cpuChips > 0) {
-              state.playerChips = data.playerChips;
-              state.cpuChips = data.cpuChips;
-            }
+          if (typeof data.playerChips === "number") state.playerChips = Math.max(0, data.playerChips);
+          if (typeof data.cpuChips === "number") state.cpuChips = Math.max(0, data.cpuChips);
+          if (data.stats) {
+            state.stats = {
+              win: Number(data.stats.win) || 0,
+              lose: Number(data.stats.lose) || 0,
+              draw: Number(data.stats.draw) || 0
+            };
           }
         } catch (e) {}
       }
 
-      function saveChips() {
+      function saveData() {
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify({
             playerChips: state.playerChips,
-            cpuChips: state.cpuChips
+            cpuChips: state.cpuChips,
+            stats: state.stats
           }));
         } catch (e) {}
       }
 
       // ==========================================
-      // 3. デッキ & 描画
+      // 3. デッキ & 役判定
       // ==========================================
       function createDeck() {
         const deck = [];
@@ -891,98 +897,11 @@
         return deck;
       }
 
-      function cardKey(c) { return `${c.r}${c.s}`; }
-
-      function renderCardElement(card, faceDown = false, large = false) {
-        const slot = document.createElement("div");
-        slot.className = "card-slot" + (large ? " large" : "");
-        const cardEl = document.createElement("div");
-        cardEl.className = "card" + (faceDown ? " flipped" : "");
-        if (!faceDown && state.winningCards.includes(cardKey(card))) {
-          cardEl.classList.add("highlight");
-        }
-
-        const front = document.createElement("div");
-        front.className = `card-face card-front ${card.color}`;
-        const label = RANK_LABELS[card.r];
-        front.innerHTML = `
-          <div class="card-corner"><span class="card-rank">${label}</span><span class="card-suit-small">${card.s}</span></div>
-          <div class="card-center">${card.s}</div>
-          <div class="card-corner bottom"><span class="card-rank">${label}</span><span class="card-suit-small">${card.s}</span></div>
-        `;
-
-        const back = document.createElement("div");
-        back.className = "card-face card-back";
-        back.innerHTML = `<div class="card-back-inner"></div>`;
-
-        cardEl.appendChild(front);
-        cardEl.appendChild(back);
-        slot.appendChild(cardEl);
-        return slot;
-      }
-
-      function renderAll() {
-        el.cpuChips.textContent = state.cpuChips;
-        el.playerChips.textContent = state.playerChips;
-        el.potValue.textContent = state.pot;
-        el.phaseLabel.textContent = state.phase;
-
-        el.cpuDealer.classList.toggle("hidden", state.dealer !== "cpu");
-        el.playerDealer.classList.toggle("hidden", state.dealer !== "player");
-
-        el.cpuBadge.classList.toggle("active-turn", state.phase !== "SHOWDOWN" && state.turn === "cpu");
-        el.playerBadge.classList.toggle("active-turn", state.phase !== "SHOWDOWN" && state.turn === "player");
-
-        el.cpuBet.textContent = state.cpuBet;
-        el.cpuBetPill.classList.toggle("visible", state.cpuBet > 0);
-        el.playerBet.textContent = state.playerBet;
-        el.playerBetPill.classList.toggle("visible", state.playerBet > 0);
-
-        el.cpuCards.innerHTML = "";
-        state.cpuHand.forEach(c => {
-          el.cpuCards.appendChild(renderCardElement(c, !state.showCpuCards, false));
-        });
-
-        el.playerCards.innerHTML = "";
-        state.playerHand.forEach(c => {
-          el.playerCards.appendChild(renderCardElement(c, false, true));
-        });
-
-        el.boardCards.innerHTML = "";
-        state.board.forEach(c => {
-          el.boardCards.appendChild(renderCardElement(c, false, false));
-        });
-
-        // 自分の現在の役表示
-        if (state.playerHand.length === 2) {
-          const best = evaluateBestHand([...state.playerHand, ...state.board]);
-          el.handStatus.textContent = `現在：${HAND_NAMES[best.rank]}`;
-        } else {
-          el.handStatus.textContent = "現在：-";
-        }
-
-        updateControls();
-      }
-
-      let bubbleTimer = null;
-      function showCpuBubble(text, ms = 1400) {
-        el.cpuBubble.textContent = text;
-        el.cpuBubble.classList.add("show");
-        if (bubbleTimer) clearTimeout(bubbleTimer);
-        if (ms > 0) {
-          bubbleTimer = setTimeout(() => el.cpuBubble.classList.remove("show"), ms);
-        }
-      }
-
-      // ==========================================
-      // 4. 役判定ロジック (最大7枚からベスト5枚)
-      // ==========================================
       function evaluate5(cards) {
         const ranks = cards.map(c => c.r).sort((a, b) => b - a);
         const suits = cards.map(c => c.s);
         const isFlush = suits.every(s => s === suits[0]);
 
-        // ストレート判定 (A-2-3-4-5対応)
         const unique = [...new Set(ranks)];
         let isStraight = false;
         let straightHigh = 0;
@@ -1003,31 +922,16 @@
           .sort((a, b) => b.cnt - a.cnt || b.r - a.r);
 
         if (isFlush && isStraight) {
-          if (straightHigh === 14) return { rank: 9, tie: [14], cards };
-          return { rank: 8, tie: [straightHigh], cards };
+          return straightHigh === 14 ? { rank: 9, tie: [14] } : { rank: 8, tie: [straightHigh] };
         }
-        if (groups[0].cnt === 4) {
-          return { rank: 7, tie: [groups[0].r, groups[1].r], cards };
-        }
-        if (groups[0].cnt === 3 && groups[1].cnt === 2) {
-          return { rank: 6, tie: [groups[0].r, groups[1].r], cards };
-        }
-        if (isFlush) {
-          return { rank: 5, tie: ranks, cards };
-        }
-        if (isStraight) {
-          return { rank: 4, tie: [straightHigh], cards };
-        }
-        if (groups[0].cnt === 3) {
-          return { rank: 3, tie: [groups[0].r, ...groups.slice(1).map(g => g.r)], cards };
-        }
-        if (groups[0].cnt === 2 && groups[1].cnt === 2) {
-          return { rank: 2, tie: [groups[0].r, groups[1].r, groups[2].r], cards };
-        }
-        if (groups[0].cnt === 2) {
-          return { rank: 1, tie: [groups[0].r, ...groups.slice(1).map(g => g.r)], cards };
-        }
-        return { rank: 0, tie: ranks, cards };
+        if (groups[0].cnt === 4) return { rank: 7, tie: [groups[0].r, groups[1].r] };
+        if (groups[0].cnt === 3 && groups[1].cnt === 2) return { rank: 6, tie: [groups[0].r, groups[1].r] };
+        if (isFlush) return { rank: 5, tie: ranks };
+        if (isStraight) return { rank: 4, tie: [straightHigh] };
+        if (groups[0].cnt === 3) return { rank: 3, tie: [groups[0].r, ...groups.slice(1).map(g => g.r)] };
+        if (groups[0].cnt === 2 && groups[1].cnt === 2) return { rank: 2, tie: [groups[0].r, groups[1].r, groups[2].r] };
+        if (groups[0].cnt === 2) return { rank: 1, tie: [groups[0].r, ...groups.slice(1).map(g => g.r)] };
+        return { rank: 0, tie: ranks };
       }
 
       function compareHands(a, b) {
@@ -1038,75 +942,165 @@
         return 0;
       }
 
-      function evaluateBestHand(cards) {
-        if (cards.length < 5) {
-          const ranks = cards.map(c => c.r).sort((a, b) => b - a);
-          const counts = {};
-          ranks.forEach(r => counts[r] = (counts[r] || 0) + 1);
-          const groups = Object.entries(counts)
-            .map(([r, cnt]) => ({ r: Number(r), cnt }))
-            .sort((a, b) => b.cnt - a.cnt || b.r - a.r);
-          if (groups[0] && groups[0].cnt === 2) return { rank: 1, tie: [groups[0].r], cards };
-          return { rank: 0, tie: ranks, cards };
+      // ==========================================
+      // 4. 描画
+      // ==========================================
+      let bubbleTimer = null;
+      function showCpuBubble(text, ms = 1800) {
+        el.cpuBubble.textContent = text;
+        el.cpuBubble.classList.add("show");
+        if (bubbleTimer) clearTimeout(bubbleTimer);
+        if (ms > 0) {
+          bubbleTimer = setTimeout(() => el.cpuBubble.classList.remove("show"), ms);
         }
-        let best = null;
-        const n = cards.length;
-        for (let i = 0; i < n - 4; i++) {
-          for (let j = i + 1; j < n - 3; j++) {
-            for (let k = j + 1; k < n - 2; k++) {
-              for (let l = k + 1; l < n - 1; l++) {
-                for (let m = l + 1; m < n; m++) {
-                  const res = evaluate5([cards[i], cards[j], cards[k], cards[l], cards[m]]);
-                  if (!best || compareHands(res, best) > 0) best = res;
-                }
-              }
-            }
+      }
+
+      function renderCard(card, faceDown, isPlayer, idx) {
+        const slot = document.createElement("div");
+        slot.className = "card-slot";
+        const canSelect = isPlayer && state.phase === "DRAW" && !state.isBusy;
+        if (canSelect) slot.classList.add("selectable");
+        const isSelected = isPlayer && state.selectedIndices.has(idx);
+        if (isSelected) slot.classList.add("selected");
+
+        const cardEl = document.createElement("div");
+        cardEl.className = "card" + (faceDown ? " flipped" : "");
+        if (state.phase === "SHOWDOWN") {
+          if ((isPlayer && state.winner === "player") || (!isPlayer && state.winner === "cpu")) {
+            cardEl.classList.add("win-glow");
           }
         }
-        return best;
-      }
 
-      // ==========================================
-      // 5. アクションパネル制御
-      // ==========================================
-      function updateControls() {
-        const isPlayerTurn = state.phase !== "SHOWDOWN" && state.turn === "player" && !state.isBusy;
-        el.actionPanel.classList.toggle("hidden", state.phase === "SHOWDOWN");
-        el.nextHandBtn.classList.toggle("hidden", state.phase !== "SHOWDOWN");
+        const front = document.createElement("div");
+        front.className = `card-face card-front ${card.color}`;
+        const label = RANK_LABELS[card.r];
+        front.innerHTML = `
+          <div class="card-corner"><span class="card-rank">${label}</span><span class="card-suit-small">${card.s}</span></div>
+          <div class="card-center">${card.s}</div>
+          <div class="card-corner bottom"><span class="card-rank">${label}</span><span class="card-suit-small">${card.s}</span></div>
+        `;
 
-        el.foldBtn.disabled = !isPlayerTurn;
-        el.callBtn.disabled = !isPlayerTurn;
-        el.raiseBtn.disabled = !isPlayerTurn;
+        const back = document.createElement("div");
+        back.className = "card-face card-back";
+        back.innerHTML = `<div class="card-back-inner"></div>`;
 
-        const toCall = Math.max(0, state.cpuBet - state.playerBet);
-        const callAmount = Math.min(toCall, state.playerChips);
-        if (callAmount === 0) {
-          el.callBtn.innerHTML = `CHECK<small>0</small>`;
-        } else {
-          el.callBtn.innerHTML = `CALL<small>${callAmount}</small>`;
+        cardEl.appendChild(front);
+        cardEl.appendChild(back);
+        slot.appendChild(cardEl);
+
+        if (isSelected) {
+          const tag = document.createElement("div");
+          tag.className = "exchange-tag";
+          tag.textContent = "交換";
+          slot.appendChild(tag);
         }
 
-        const minRaiseAdd = Math.max(BB, toCall + BB);
-        const maxRaiseAdd = state.playerChips;
-        el.raiseSlider.min = Math.min(minRaiseAdd, maxRaiseAdd);
-        el.raiseSlider.max = Math.max(minRaiseAdd, maxRaiseAdd);
-        el.raiseSlider.step = 10;
+        if (canSelect) {
+          slot.addEventListener("click", () => {
+            sfxTap();
+            if (state.selectedIndices.has(idx)) state.selectedIndices.delete(idx);
+            else state.selectedIndices.add(idx);
+            renderAll();
+          });
+        }
 
-        let val = Number(el.raiseSlider.value);
-        if (val < Number(el.raiseSlider.min)) val = Number(el.raiseSlider.min);
-        if (val > Number(el.raiseSlider.max)) val = Number(el.raiseSlider.max);
-        el.raiseSlider.value = val;
+        return slot;
+      }
 
-        el.raiseAmountLabel.textContent = val;
-        el.raiseBtn.innerHTML = val >= state.playerChips ? `ALL IN<small>${state.playerChips}</small>` : `RAISE<small>${val}</small>`;
-        el.raiseBtn.disabled = !isPlayerTurn || state.playerChips <= callAmount;
+      function renderAll() {
+        el.recordText.textContent = `戦績：${state.stats.win}勝 ${state.stats.lose}敗 ${state.stats.draw}分`;
+        el.cpuChips.textContent = state.cpuChips;
+        el.playerChips.textContent = state.playerChips;
+        el.potValue.textContent = state.pot;
+
+        const phaseMap = {
+          BET1: "第1ベッティング",
+          DRAW: "ドロー（カード交換）",
+          BET2: "第2ベッティング",
+          SHOWDOWN: "ショーダウン"
+        };
+        el.phaseLabel.textContent = phaseMap[state.phase] || "";
+
+        el.cpuBadge.classList.toggle("active-turn", (state.phase === "BET1" || state.phase === "BET2") && state.turn === "cpu");
+        el.playerBadge.classList.toggle("active-turn", (state.phase === "BET1" || state.phase === "BET2") && state.turn === "player" || state.phase === "DRAW");
+
+        el.cpuBet.textContent = state.cpuBet;
+        el.cpuBetPill.classList.toggle("visible", state.cpuBet > 0);
+        el.playerBet.textContent = state.playerBet;
+        el.playerBetPill.classList.toggle("visible", state.playerBet > 0);
+
+        el.cpuCards.innerHTML = "";
+        state.cpuHand.forEach((c, i) => {
+          el.cpuCards.appendChild(renderCard(c, !state.showCpuCards, false, i));
+        });
+
+        el.playerCards.innerHTML = "";
+        state.playerHand.forEach((c, i) => {
+          el.playerCards.appendChild(renderCard(c, false, true, i));
+        });
+
+        if (state.playerHand.length === 5) {
+          const ev = evaluate5(state.playerHand);
+          el.handStatus.textContent = `役：${HAND_NAMES[ev.rank]}`;
+        }
+
+        updateControls();
+      }
+
+      function updateControls() {
+        const isBetting = state.phase === "BET1" || state.phase === "BET2";
+        const isPlayerTurn = isBetting && state.turn === "player" && !state.isBusy;
+
+        el.betPanel.classList.toggle("hidden", !isBetting);
+        el.drawPanel.classList.toggle("hidden", state.phase !== "DRAW");
+        el.nextHandBtn.classList.toggle("hidden", state.phase !== "SHOWDOWN");
+
+        if (isBetting) {
+          el.foldBtn.disabled = !isPlayerTurn;
+          el.callBtn.disabled = !isPlayerTurn;
+
+          const toCall = Math.max(0, state.cpuBet - state.playerBet);
+          const callAmt = Math.min(toCall, state.playerChips);
+          el.callBtn.innerHTML = callAmt === 0 ? `チェック<small>0</small>` : `コール<small>${callAmt}</small>`;
+
+          const minAdd = Math.max(MIN_BET, toCall + MIN_BET);
+          const maxAdd = state.playerChips;
+          el.raiseSlider.min = Math.min(minAdd, maxAdd);
+          el.raiseSlider.max = Math.max(minAdd, maxAdd);
+          el.raiseSlider.step = 10;
+
+          let val = Number(el.raiseSlider.value);
+          if (val < Number(el.raiseSlider.min)) val = Number(el.raiseSlider.min);
+          if (val > Number(el.raiseSlider.max)) val = Number(el.raiseSlider.max);
+          el.raiseSlider.value = val;
+
+          el.raiseAmountLabel.textContent = val;
+          const isAllIn = val >= state.playerChips;
+          const label = toCall === 0 ? "ベット" : "レイズ";
+          el.raiseBtn.innerHTML = isAllIn ? `オールイン<small>${state.playerChips}</small>` : `${label}<small>${val}</small>`;
+          el.raiseBtn.disabled = !isPlayerTurn || state.playerChips <= callAmt;
+
+          el.guideText.textContent = isPlayerTurn ? "アクションを選んでください" : "CPUが考えています…";
+        }
+
+        if (state.phase === "DRAW") {
+          const cnt = state.selectedIndices.size;
+          el.drawCountLabel.textContent = `${cnt}枚選択中`;
+          el.drawConfirmBtn.disabled = state.isBusy || cnt === 0;
+          el.standBtn.disabled = state.isBusy;
+          el.guideText.textContent = "交換したいカードをタップ（最大5枚）";
+        }
+
+        if (state.phase === "SHOWDOWN") {
+          el.guideText.textContent = "";
+        }
       }
 
       // ==========================================
-      // 6. ゲーム進行
+      // 5. ゲーム進行
       // ==========================================
-      function postBlind(who, amount) {
-        const pay = Math.min(amount, who === "player" ? state.playerChips : state.cpuChips);
+      function postAnte(who) {
+        const pay = Math.min(ANTE, who === "player" ? state.playerChips : state.cpuChips);
         if (who === "player") {
           state.playerChips -= pay;
           state.playerBet += pay;
@@ -1122,44 +1116,49 @@
           showGameOver();
           return;
         }
-        state.dealer = state.dealer === "player" ? "cpu" : "player";
+        state.firstActor = state.firstActor === "player" ? "cpu" : "player";
         state.deck = createDeck();
-        state.playerHand = [state.deck.pop(), state.deck.pop()];
-        state.cpuHand = [state.deck.pop(), state.deck.pop()];
-        state.board = [];
+        state.playerHand = [];
+        state.cpuHand = [];
+        for (let i = 0; i < 5; i++) {
+          state.playerHand.push(state.deck.pop());
+          state.cpuHand.push(state.deck.pop());
+        }
+        state.selectedIndices.clear();
         state.pot = 0;
         state.playerBet = 0;
         state.cpuBet = 0;
-        state.phase = "PRE-FLOP";
+        state.phase = "BET1";
         state.showCpuCards = false;
-        state.winningCards = [];
+        state.winner = null;
         state.acted = { player: false, cpu: false };
         state.isBusy = false;
         el.resultBanner.classList.remove("show");
 
-        // ヘッズアップ: ディーラーがSB、相手がBB
-        const sbPlayer = state.dealer;
-        const bbPlayer = state.dealer === "player" ? "cpu" : "player";
-        postBlind(sbPlayer, SB);
-        postBlind(bbPlayer, BB);
+        postAnte("player");
+        postAnte("cpu");
         sfxDeal();
 
-        // プリフロップはSB(ディーラー)が先攻
-        state.turn = sbPlayer;
+        state.turn = state.firstActor;
         renderAll();
 
         if (state.turn === "cpu") {
-          setTimeout(cpuTurn, 750);
+          state.isBusy = true;
+          showCpuBubble("考え中…", 0);
+          setTimeout(() => {
+            state.isBusy = false;
+            cpuBetTurn();
+          }, 800);
         }
       }
 
-      function commitAction(who, action, amount = 0) {
+      function commitBet(who, action, amount = 0) {
         const chipsKey = who === "player" ? "playerChips" : "cpuChips";
         const betKey = who === "player" ? "playerBet" : "cpuBet";
         const oppBetKey = who === "player" ? "cpuBet" : "playerBet";
 
         if (action === "fold") {
-          finishHand(who === "player" ? "cpu" : "player", "FOLDにより勝利！");
+          finishHand(who === "player" ? "cpu" : "player", who === "player" ? "あなたが降りました" : "CPUがフォールドしました！");
           return;
         }
 
@@ -1171,25 +1170,27 @@
           state.pot += pay;
           state.acted[who] = true;
           if (pay > 0) sfxChip();
-          if (who === "cpu") showCpuBubble(pay === 0 ? "チェック" : `コール (${pay})`);
+          if (who === "cpu") showCpuBubble(pay === 0 ? "チェック" : `コール（${pay}）`);
         }
 
         if (action === "raise") {
           const pay = Math.min(amount, state[chipsKey]);
+          const isRaise = state[oppBetKey] > state[betKey];
           state[chipsKey] -= pay;
           state[betKey] += pay;
           state.pot += pay;
           state.acted[who] = true;
           state.acted[who === "player" ? "cpu" : "player"] = false;
           sfxChip();
-          if (who === "cpu") showCpuBubble(state[chipsKey] === 0 ? "オールイン！" : `レイズ (+${pay})`);
+          if (who === "cpu") {
+            showCpuBubble(state[chipsKey] === 0 ? "オールイン！" : `${isRaise ? "レイズ" : "ベット"}（+${pay}）`);
+          }
         }
 
-        // ベットラウンド終了判定
         const betsEqual = state.playerBet === state.cpuBet;
         const someoneAllIn = state.playerChips === 0 || state.cpuChips === 0;
         if ((state.acted.player && state.acted.cpu && betsEqual) || (someoneAllIn && betsEqual)) {
-          nextPhase();
+          advancePhase();
         } else {
           state.turn = who === "player" ? "cpu" : "player";
           renderAll();
@@ -1198,84 +1199,189 @@
             showCpuBubble("考え中…", 0);
             setTimeout(() => {
               state.isBusy = false;
-              cpuTurn();
-            }, 850);
+              cpuBetTurn();
+            }, 800);
           }
         }
       }
 
-      function nextPhase() {
+      function advancePhase() {
         state.playerBet = 0;
         state.cpuBet = 0;
         state.acted = { player: false, cpu: false };
 
-        if (state.phase === "PRE-FLOP") {
-          state.phase = "FLOP";
-          state.board.push(state.deck.pop(), state.deck.pop(), state.deck.pop());
-          sfxDeal();
-        } else if (state.phase === "FLOP") {
-          state.phase = "TURN";
-          state.board.push(state.deck.pop());
-          sfxDeal();
-        } else if (state.phase === "TURN") {
-          state.phase = "RIVER";
-          state.board.push(state.deck.pop());
-          sfxDeal();
-        } else {
-          doShowdown();
-          return;
-        }
-
-        // どちらかがオールイン中なら自動で最後までめくる
-        if (state.playerChips === 0 || state.cpuChips === 0) {
+        if (state.phase === "BET1") {
+          state.phase = "DRAW";
           renderAll();
-          state.isBusy = true;
-          setTimeout(() => {
-            state.isBusy = false;
-            nextPhase();
-          }, 800);
-          return;
-        }
-
-        // ポストフロップはBB側(非ディーラー)から
-        state.turn = state.dealer === "player" ? "cpu" : "player";
-        renderAll();
-        if (state.turn === "cpu") {
-          state.isBusy = true;
-          showCpuBubble("考え中…", 0);
-          setTimeout(() => {
-            state.isBusy = false;
-            cpuTurn();
-          }, 850);
+        } else if (state.phase === "DRAW") {
+          // 両者オールイン済みなら第2ベッティングをスキップしてショーダウン
+          if (state.playerChips === 0 || state.cpuChips === 0) {
+            doShowdown();
+            return;
+          }
+          state.phase = "BET2";
+          state.turn = state.firstActor;
+          renderAll();
+          if (state.turn === "cpu") {
+            state.isBusy = true;
+            showCpuBubble("考え中…", 0);
+            setTimeout(() => {
+              state.isBusy = false;
+              cpuBetTurn();
+            }, 800);
+          }
+        } else if (state.phase === "BET2") {
+          doShowdown();
         }
       }
 
+      // ==========================================
+      // 6. ドロー（交換）フェーズ & CPU交換AI
+      // ==========================================
+      function chooseCpuDrawIndices(hand) {
+        const ev = evaluate5(hand);
+        // ストレート以上はスタンド
+        if (ev.rank >= 4) return [];
+
+        const counts = {};
+        hand.forEach(c => counts[c.r] = (counts[c.r] || 0) + 1);
+
+        // スリーカード・ツーペア・ワンペアはペア以外を交換
+        if (ev.rank >= 1) {
+          const indices = [];
+          hand.forEach((c, i) => {
+            if (counts[c.r] === 1) indices.push(i);
+          });
+          return indices;
+        }
+
+        // フラッシュドロー（同マーク4枚）チェック
+        const suitCounts = {};
+        hand.forEach(c => suitCounts[c.s] = (suitCounts[c.s] || 0) + 1);
+        const flushSuit = Object.keys(suitCounts).find(s => suitCounts[s] === 4);
+        if (flushSuit) {
+          return hand.map((c, i) => c.s !== flushSuit ? i : -1).filter(i => i >= 0);
+        }
+
+        // ストレートドロー（4枚が幅4以内）簡易チェック
+        const indexed = hand.map((c, i) => ({ r: c.r, i })).sort((a, b) => a.r - b.r);
+        for (let start = 0; start <= 1; start++) {
+          const sub = indexed.slice(start, start + 4);
+          const uniq = new Set(sub.map(x => x.r));
+          if (uniq.size === 4 && sub[3].r - sub[0].r <= 4) {
+            const keep = new Set(sub.map(x => x.i));
+            return [0, 1, 2, 3, 4].filter(i => !keep.has(i));
+          }
+        }
+
+        // ハイカード：強いカード(J以上)を最大2枚残して他を交換
+        const highKeep = indexed.filter(x => x.r >= 11).slice(-2).map(x => x.i);
+        if (highKeep.length > 0) {
+          const keepSet = new Set(highKeep);
+          return [0, 1, 2, 3, 4].filter(i => !keepSet.has(i));
+        }
+        // それ以外は一番強い1枚を残して4枚交換
+        return indexed.slice(0, 4).map(x => x.i);
+      }
+
+      function executeDraw(isStand) {
+        if (state.phase !== "DRAW" || state.isBusy) return;
+        state.isBusy = true;
+
+        const playerIndices = isStand ? [] : [...state.selectedIndices];
+        playerIndices.forEach(i => {
+          state.playerHand[i] = state.deck.pop();
+        });
+        state.selectedIndices.clear();
+        sfxDeal();
+        renderAll();
+
+        // CPUの交換処理
+        setTimeout(() => {
+          const cpuIndices = chooseCpuDrawIndices(state.cpuHand);
+          cpuIndices.forEach(i => {
+            state.cpuHand[i] = state.deck.pop();
+          });
+          if (cpuIndices.length === 0) {
+            showCpuBubble("CPUは交換なし（スタンド）", 2200);
+          } else {
+            showCpuBubble(`CPUは${cpuIndices.length}枚交換しました`, 2200);
+            sfxDeal();
+          }
+
+          setTimeout(() => {
+            state.isBusy = false;
+            advancePhase();
+          }, 950);
+        }, 600);
+      }
+
+      // ==========================================
+      // 7. CPU ベットAI
+      // ==========================================
+      function cpuBetTurn() {
+        if ((state.phase !== "BET1" && state.phase !== "BET2") || state.turn !== "cpu") return;
+        const toCall = Math.max(0, state.playerBet - state.cpuBet);
+        const ev = evaluate5(state.cpuHand);
+        const strength = Math.min(1, ev.rank * 0.25 + (ev.tie[0] || 0) / 36);
+        const rand = Math.random();
+        const bluff = rand < 0.14;
+
+        if (toCall > 0) {
+          if (strength < 0.24 && toCall >= 40 && !bluff) {
+            showCpuBubble("フォールド");
+            commitBet("cpu", "fold");
+            return;
+          }
+          if ((strength > 0.56 || bluff) && state.cpuChips > toCall + MIN_BET && rand < 0.5) {
+            const add = Math.min(state.cpuChips, toCall + MIN_BET * (strength > 0.8 ? 2 : 1));
+            commitBet("cpu", "raise", add);
+            return;
+          }
+          commitBet("cpu", "call");
+        } else {
+          if ((strength > 0.48 || bluff) && state.cpuChips > MIN_BET && rand < 0.48) {
+            const bet = Math.min(state.cpuChips, MIN_BET * (strength > 0.75 ? 2 : 1));
+            commitBet("cpu", "raise", bet);
+          } else {
+            commitBet("cpu", "call");
+          }
+        }
+      }
+
+      // ==========================================
+      // 8. ショーダウン & 終了処理
+      // ==========================================
       function doShowdown() {
         state.phase = "SHOWDOWN";
         state.showCpuCards = true;
-        const pBest = evaluateBestHand([...state.playerHand, ...state.board]);
-        const cBest = evaluateBestHand([...state.cpuHand, ...state.board]);
+        const pBest = evaluate5(state.playerHand);
+        const cBest = evaluate5(state.cpuHand);
         const cmp = compareHands(pBest, cBest);
 
         if (cmp > 0) {
-          state.winningCards = pBest.cards.map(cardKey);
-          finishHand("player", `勝利！ ${HAND_NAMES[pBest.rank]}`);
+          state.stats.win++;
+          finishHand("player", `勝利！ ${HAND_NAMES[pBest.rank]}（相手: ${HAND_NAMES[cBest.rank]}）`);
         } else if (cmp < 0) {
-          state.winningCards = cBest.cards.map(cardKey);
-          finishHand("cpu", `CPU勝利 (${HAND_NAMES[cBest.rank]})`);
+          state.stats.lose++;
+          finishHand("cpu", `敗北… 相手: ${HAND_NAMES[cBest.rank]}`);
         } else {
+          state.stats.draw++;
+          state.winner = "draw";
           state.playerChips += Math.floor(state.pot / 2);
           state.cpuChips += Math.ceil(state.pot / 2);
-          el.resultBanner.textContent = `引き分け (${HAND_NAMES[pBest.rank]})`;
+          el.resultBanner.textContent = `引き分け（${HAND_NAMES[pBest.rank]}）`;
           el.resultBanner.classList.add("show");
-          saveChips();
+          saveData();
           renderAll();
         }
       }
 
       function finishHand(winner, message) {
         state.phase = "SHOWDOWN";
-        state.showCpuCards = winner !== "player" ? true : state.showCpuCards;
+        state.winner = winner;
+        state.showCpuCards = true;
+
         if (winner === "player") {
           state.playerChips += state.pot;
           sfxWin();
@@ -1285,7 +1391,7 @@
         }
         el.resultBanner.textContent = message;
         el.resultBanner.classList.add("show");
-        saveChips();
+        saveData();
         renderAll();
 
         if (state.playerChips <= 0 || state.cpuChips <= 0) {
@@ -1294,79 +1400,31 @@
       }
 
       function showGameOver() {
-        const win = state.playerChips > 0;
-        el.gameOverTitle.textContent = win ? "🏆 YOU WIN!" : "GAME OVER";
-        el.gameOverDesc.textContent = win
+        const playerWon = state.playerChips > 0;
+        el.gameOverTitle.textContent = playerWon ? "🏆 完全勝利！" : "チップが0になりました";
+        el.gameOverDesc.textContent = playerWon
           ? "おめでとうございます！CPUのチップをすべて獲得しました。"
-          : "チップが0になりました。もう一度挑戦しますか？";
+          : "リバイボタンでチップを補充して再挑戦できます。";
         el.gameOverModal.classList.remove("hidden");
       }
 
       // ==========================================
-      // 7. CPU AI
+      // 9. イベント登録
       // ==========================================
-      function preflopScore(hand) {
-        const [a, b] = hand.sort((x, y) => y.r - x.r);
-        let score = a.r + b.r;
-        if (a.r === b.r) score += 14;
-        if (a.s === b.s) score += 3;
-        if (Math.abs(a.r - b.r) <= 2) score += 2;
-        return score; // おおむね 5〜42
-      }
-
-      function cpuTurn() {
-        if (state.phase === "SHOWDOWN" || state.turn !== "cpu") return;
-        const toCall = Math.max(0, state.playerBet - state.cpuBet);
-        let strength = 0;
-
-        if (state.phase === "PRE-FLOP") {
-          strength = preflopScore(state.cpuHand) / 42;
-        } else {
-          const best = evaluateBestHand([...state.cpuHand, ...state.board]);
-          strength = Math.min(1, (best.rank * 0.22) + (best.tie[0] / 35));
-        }
-
-        const rand = Math.random();
-        // ブラフ率
-        const bluff = rand < 0.14;
-
-        if (toCall > 0) {
-          if (strength < 0.28 && toCall >= 40 && !bluff) {
-            showCpuBubble("フォールド");
-            commitAction("cpu", "fold");
-            return;
-          }
-          if ((strength > 0.62 || bluff) && state.cpuChips > toCall + BB && rand < 0.55) {
-            const raiseAdd = Math.min(state.cpuChips, toCall + BB * (strength > 0.8 ? 2 : 1));
-            commitAction("cpu", "raise", raiseAdd);
-            return;
-          }
-          commitAction("cpu", "call");
-        } else {
-          if ((strength > 0.55 || bluff) && state.cpuChips > BB && rand < 0.45) {
-            const bet = Math.min(state.cpuChips, BB * (strength > 0.78 ? 2 : 1));
-            commitAction("cpu", "raise", bet);
-          } else {
-            commitAction("cpu", "call");
-          }
-        }
-      }
-
-      // ==========================================
-      // 8. イベントリスナー
-      // ==========================================
-      el.foldBtn.addEventListener("click", () => { sfxClick(); commitAction("player", "fold"); });
-      el.callBtn.addEventListener("click", () => { sfxClick(); commitAction("player", "call"); });
+      el.foldBtn.addEventListener("click", () => { sfxTap(); commitBet("player", "fold"); });
+      el.callBtn.addEventListener("click", () => { sfxTap(); commitBet("player", "call"); });
       el.raiseBtn.addEventListener("click", () => {
-        sfxClick();
-        commitAction("player", "raise", Number(el.raiseSlider.value));
+        sfxTap();
+        commitBet("player", "raise", Number(el.raiseSlider.value));
       });
-      el.nextHandBtn.addEventListener("click", () => { sfxClick(); startNewHand(); });
+      el.standBtn.addEventListener("click", () => { sfxTap(); executeDraw(true); });
+      el.drawConfirmBtn.addEventListener("click", () => { sfxTap(); executeDraw(false); });
+      el.nextHandBtn.addEventListener("click", () => { sfxTap(); startNewHand(); });
 
       el.raiseSlider.addEventListener("input", updateControls);
       document.querySelectorAll(".preset-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          sfxClick();
+          sfxTap();
           const min = Number(el.raiseSlider.min);
           const max = Number(el.raiseSlider.max);
           const p = btn.dataset.preset;
@@ -1380,27 +1438,27 @@
 
       el.soundToggleBtn.addEventListener("click", () => {
         soundEnabled = !soundEnabled;
-        el.soundToggleBtn.textContent = soundEnabled ? "🔊 ON" : "🔇 OFF";
-        if (soundEnabled) sfxClick();
+        el.soundToggleBtn.textContent = soundEnabled ? "🔊 音ON" : "🔇 音OFF";
+        if (soundEnabled) sfxTap();
       });
 
-      el.rankBtn.addEventListener("click", () => { sfxClick(); el.rankModal.classList.remove("hidden"); });
-      el.closeRankBtn.addEventListener("click", () => { sfxClick(); el.rankModal.classList.add("hidden"); });
+      el.rankBtn.addEventListener("click", () => { sfxTap(); el.rankModal.classList.remove("hidden"); });
+      el.closeRankBtn.addEventListener("click", () => { sfxTap(); el.rankModal.classList.add("hidden"); });
       el.rankModal.addEventListener("click", (e) => {
         if (e.target === el.rankModal) el.rankModal.classList.add("hidden");
       });
 
-      el.restartBtn.addEventListener("click", () => {
-        sfxClick();
-        state.playerChips = INITIAL_CHIPS;
-        state.cpuChips = INITIAL_CHIPS;
-        saveChips();
+      el.rebuyBtn.addEventListener("click", () => {
+        sfxTap();
+        if (state.playerChips <= 0) state.playerChips = INITIAL_CHIPS;
+        if (state.cpuChips <= 0) state.cpuChips = INITIAL_CHIPS;
+        saveData();
         el.gameOverModal.classList.add("hidden");
         startNewHand();
       });
 
-      // 初期化
-      loadChips();
+      // 起動
+      loadSave();
       startNewHand();
     })();
   </script>
